@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PixelPlay • Arcade</title>
+    <meta name="theme-color" content="#2464ff" />
+    <meta
+      name="description"
+      content="Seis juegos arcade para tu navegador. Juega solo, en pareja o desde dos computadoras."
+    />
+    <link rel="icon" href="alien.svg" />
+    <link rel="preload" href="art/sunset.webp" as="image" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap head">
+        <a class="brand" href="#inicio"
+          ><img src="alien.svg" alt="" /><span>Pixel<b>Play</b></span></a
+        >
+        <nav aria-label="Principal">
+          <a href="#inicio" data-icon="home">Inicio</a
+          ><a href="#duo" data-icon="team">2 jugadores</a
+          ><a href="#favoritos" data-icon="heart">Favoritos</a
+          ><a href="#records" data-icon="cup">Récords</a>
+        </nav>
+        <div class="utils">
+          <button class="square audio"></button><button class="square" id="theme"></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero" aria-label="Juegos destacados">
+        <div class="art"></div>
+        <div class="intro">
+          <div class="eyebrow"><span>★</span> JUEGO DESTACADO</div>
+          <h1></h1>
+          <p></p>
+          <div class="actions">
+            <button class="primary" id="play" data-icon="play">Jugar ahora</button
+            ><button class="glass like"></button>
+          </div>
+        </div>
+        <div class="dots"></div>
+        <div class="arrows">
+          <button class="glass" aria-label="Anterior" data-icon="prev"></button
+          ><button class="glass" aria-label="Siguiente" data-icon="next"></button>
+        </div>
+      </section>
+      <section class="shelf">
+        <div class="tools">
+          <h2></h2>
+          <div class="filters">
+            <label class="search" data-icon="search"
+              ><input type="search" placeholder="Buscar juego..." aria-label="Buscar juego"
+            /></label>
+            <label class="filter" data-icon="filter"
+              ><span>Género</span><i data-icon="down"></i
+              ><select aria-label="Género">
+                <option value="">Todos los géneros</option>
+              </select></label
+            >
+          </div>
+        </div>
+        <p id="hint"></p>
+        <div class="grid"></div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>PixelPlay &nbsp; / &nbsp; Maxi-ING</span
+      ><a href="https://github.com/Maxi-ING/JuegosParaJugar" target="_blank" rel="noopener"
+        >GitHub ↗</a
+      >
+    </footer>
+    <dialog id="game">
+      <div class="stage">
+        <div class="bar">
+          <strong></strong><span id="score"></span><button class="square audio"></button
+          ><button class="square" id="pause" aria-label="Pausar" data-icon="pause"></button
+          ><button class="square" id="full" aria-label="Pantalla completa" data-icon="full"></button
+          ><button class="square" id="exit" aria-label="Salir" data-icon="x"></button>
+        </div>
+        <div class="screen">
+          <canvas width="960" height="540" aria-label="Partida"></canvas>
+          <div class="touch"></div>
+        </div>
+        <div class="guide"></div>
+      </div>
+      <div class="overlay"><div class="panel"></div></div>
+    </dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
