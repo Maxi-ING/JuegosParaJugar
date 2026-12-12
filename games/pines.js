@@ -1,3 +1,4 @@
+import { seedLevel, roll } from '../horror.js'
 import {
   ctx,
   rect,
@@ -13,13 +14,13 @@ import {
   meter,
   pi,
   dist,
-  rand,
   spark,
   tone,
   hit,
 } from '../kit.js'
 const home = { x: 1200, y: 830 }
-export function init() {
+export function init(duo, level = 1) {
+  const rng = seedLevel(level)
   let trees = []
   const lights = [
     [368, 361],
@@ -27,18 +28,22 @@ export function init() {
     [2175, 1193],
     [1132, 1460],
     [210, 1180],
-  ].map(([x, y]) => ({ x: x + rand() * 100, y: y + rand() * 100 }))
+  ].map(([x, y]) => ({ x: x - 110 + roll(rng) * 290, y: y - 126 + roll(rng) * 260 }))
   for (let x = 0; x < 2400; x += 127)
     for (let y = 0; y < 1700; y += 133) {
-      const a = { x: x + 95 * rand(), y: y + 96 * rand(), h: 60 + rand() * 85 }
-      if (rand() < 0.67 && [home, ...lights].every((b) => dist(a, b) > 98)) trees.push(a)
+      const a = { x: x + 95 * roll(rng), y: y + 96 * roll(rng), h: 60 + roll(rng) * 85 }
+      if (roll(rng) < 0.66 + 0.055 * level && [home, ...lights].every((b) => dist(a, b) > 98))
+        trees.push(a)
     }
   return {
+    challenge: 'Encuentra los faroles y vuelve al refugio',
+    dash: 4 + roll(rng) * 4,
     p: { ...home },
     trees,
     lights,
-    ghost: { x: 1200, y: 100 },
-    hp: 3,
+    ghost: { x: roll(rng) * 2200 + 100, y: roll(rng) < 0.5 ? 75 : 1630 },
+    ...rng,
+    hp: level === 3 ? 2 : 3,
     safe: 0,
     charge: 0,
     beat: 0,
@@ -81,11 +86,14 @@ export function update(s, [k], dt) {
     tone(108, 0.18, 'sine', 0.22, 35)
     s.beat = 0.21 + d / 660
   }
-  let v = (s.repel > 0 ? -243 : 111 + count(s) * 14) * dt
+  s.dash -= dt
+  if (s.dash < -0.88) s.dash = 4 + roll(s) * 4 - s.level * 0.38
+  let v = (s.repel > 0 ? -260 : 122 + s.level * 13 + count(s) * 10 + (s.dash < 0 ? 84 : 0)) * dt
   g.x += (v * (p.x - g.x)) / d
   g.y += (v * (p.y - g.y)) / d
   if (d < 37 && s.safe <= 0 && s.repel <= 0) {
     s.hp--
+    s.hurt = true
     s.safe = 2
     s.repel = 1.65
     hit()
@@ -99,11 +107,12 @@ export function update(s, [k], dt) {
     if (s.lights.length) {
       s.score += 300
       s.lights.splice(s.lights.indexOf(target), 1)
-      s.charge = 0
+      s.charge = Math.min(s.charge, s.level - 1)
       tone(620, 0.48, 'triangle', 0.18, 1090)
       spark(s, target.x, target.y, '#ffc951', 26, 160)
     } else {
       s.score += s.hp * 250 + Math.max(0, 1500 - Math.floor(s.t * 12))
+      s.cleared = true
       s.end = '¡De vuelta a casa!'
     }
   }
@@ -173,7 +182,7 @@ export function draw(s) {
     disk(g.x + x, g.y - 27 + v, 3, '#ff4336')
   }
   ctx.restore()
-  const radius = 202 + sin(s.t * 21) * 3 + Math.max(0, s.charge - 5.4) * 811
+  const radius = 202 - s.level * 13 + sin(s.t * 21) * 3 + Math.max(0, s.charge - 5.4) * 811
   let fog = ctx.createRadialGradient(480, 270, 62, 480, 270, radius)
   fog.addColorStop(0, '#ffcc441d')
   fog.addColorStop(0.63, '#03082352')
@@ -206,5 +215,6 @@ export function draw(s) {
   )
   badge(748, 17, 194, 'DESTELLO', '#abeaff')
   meter(771, 47, 150, 1 - s.charge / 6, '#4be1ff')
-  if (dist(g, p) < 355) label('La sombra está cerca', 480, 507, 20, '#ff8d94', 'center')
+  if (s.dash < 1.1 && s.repel <= 0) label('¡La sombra acelera!', 480, 506, 20, '#ff8181', 'center')
+  else if (dist(g, p) < 355) label('La sombra está cerca', 480, 507, 20, '#ff8d94', 'center')
 }

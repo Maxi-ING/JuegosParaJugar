@@ -1,3 +1,4 @@
+import { loadFace, scream, overlay } from './horror.js'
 import { icon } from './artwork.js'
 import { ctx, drawFX, particles, music, tone, unlock } from './kit.js'
 import { session } from './peer.js'
@@ -157,8 +158,21 @@ function resume() {
   unlock()
   transmit(true)
 }
+function nextRoom(level, score) {
+  state = { t: 0, score, fx: [], arrival: 1.65, checkpoint: score, ...mod.init(true, level) }
+  beat = -1
+  transmit(true)
+}
+function retry() {
+  nextRoom(state.level, state.checkpoint)
+  resume()
+}
 function start() {
   state = { t: 0, fx: [], score: 0, ...mod.init(mode !== 'solo') }
+  if (game.genre === 'Terror') {
+    state.arrival = 1.65
+    state.checkpoint = 0
+  }
   beat = -1
   tx = 0
   controls()
@@ -178,6 +192,9 @@ function finish() {
     role === 'guest'
       ? []
       : [
+          ...(game.genre === 'Terror' && state.level > 1 && !state.cleared
+            ? [['Reintentar nivel ' + state.level, retry]]
+            : []),
           ['Jugar de nuevo', start],
           ['Cambiar modo', choose],
         ],
@@ -208,6 +225,7 @@ function choose() {
     game.help,
     options,
     '<small>' +
+      (game.genre === 'Terror' ? '3 niveles aleatorios · Sustos con imagen y sonido<br>' : '') +
       (game.pair
         ? game.keys
         : game.duo
@@ -222,6 +240,7 @@ export async function launch(g, duo, cb) {
   after = cb
   unlock()
   mod = await import('./games/' + g.id + '.js')
+  if (g.genre === 'Terror') await loadFace(g.id)
   if (token !== epoch) return
   $('.bar strong').textContent = g.name
   dialog.showModal()
@@ -238,6 +257,7 @@ function paint() {
   if (game.id === 'pines') ctx.translate(480 - state.p.x, 270 - state.p.y)
   drawFX(state)
   ctx.restore()
+  if (game.genre === 'Terror') overlay(game.id, state)
   let score = Math.floor(state.score) + ' pts'
   if ($('#score').textContent !== score) $('#score').textContent = score
 }
@@ -250,9 +270,23 @@ function frame(dt) {
     return
   }
   let second = mode === 'local' ? readSecond : remote
-  state.t += dt
-  mod.update(state, [k, second], dt)
-  particles(state, dt)
+  if (state.scare > 0) state.scare = Math.max(0, state.scare - dt)
+  else if (state.arrival > 0) state.arrival -= dt
+  else {
+    state.t += dt
+    mod.update(state, [k, second], dt)
+    particles(state, dt)
+    if (game.genre === 'Terror') {
+      if (state.cleared && state.level < 3) {
+        nextRoom(state.level + 1, state.score)
+      } else if (state.hurt || (state.end && !state.cleared)) {
+        state.hurt = false
+        state.scare = state.duration = state.end ? 1.24 : 0.66
+        scream(game.id, !!state.end)
+        transmit(true)
+      }
+    }
+  }
   remote.fire = false
   remote.up = false
   tx -= dt
@@ -260,7 +294,7 @@ function frame(dt) {
     tx = 1 / 25
     transmit(false)
   }
-  if (state.end) finish()
+  if (state.end && !state.scare) finish()
 }
 let readSecond
 function loop(now) {
@@ -319,6 +353,7 @@ function receive(msg) {
   if (!msg.state || !Number.isFinite(msg.state.t) || !['live', 'pause', 'end'].includes(msg.phase))
     return
   const prev = phase
+  if (msg.state.scare > 0 && !(state.scare > 0)) scream(game.id, !!msg.state.end)
   state = msg.state
   if (prev !== msg.phase) {
     if (msg.phase === 'live') {

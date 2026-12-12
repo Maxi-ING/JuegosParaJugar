@@ -1,3 +1,4 @@
+import { seedLevel, roll } from '../horror.js'
 import {
   ctx,
   rect,
@@ -13,23 +14,26 @@ import {
   sin,
   cos,
   pi,
-  rand,
   spark,
   tone,
   hit,
 } from '../kit.js'
-export function init() {
+export function init(duo, level = 1) {
+  const rng = seedLevel(level)
   return {
+    challenge: 'Alcancen la boya · ' + (5500 + level * 1000) + ' m',
+    goal: 5500 + level * 1000,
     sub: { x: 232, y: 270 },
     beam: 0,
     air: 100,
-    hp: 5,
+    hp: 4,
     meters: 0,
     pulse: 0,
     boost: 0,
     next: 2,
     tank: 3,
-    attack: 12,
+    attack: 9 + roll(rng) * 3,
+    ...rng,
     wave: 0,
     objects: [],
     safe: 0,
@@ -44,6 +48,7 @@ function damage(s) {
   if (s.safe > 0) return
   s.safe = 1.8
   s.hp--
+  s.hurt = true
   hit()
   spark(s, s.sub.x, s.sub.y, '#ff7733', 22, 160)
   if (!s.hp) s.end = 'El casco cedió'
@@ -69,7 +74,7 @@ export function update(s, [pilot, light], dt) {
     tone(640, 0.65, 'sine', 0.14, 55)
     s.objects = s.objects.filter((o) => o.air || dist(o, p) > 360)
     if (s.attack < 3) {
-      s.attack = 13
+      s.attack = 11.8 - s.level + roll(s) * 2.2
       s.repel = 1.4
       s.score += 300
     }
@@ -77,28 +82,28 @@ export function update(s, [pilot, light], dt) {
   if (s.attack < 3 && s.attack + dt >= 3) tone(135, 0.91, 'sawtooth', 0.08, 37)
   if (s.attack <= 0) {
     damage(s)
-    s.attack = 13
+    s.attack = 11.8 - s.level + roll(s) * 2.2
     s.repel = 1.4
   }
   s.meters += speed * dt
-  s.air -= dt * 2.45
+  s.air -= dt * (2.55 + 0.19 * s.level)
   if (s.air <= 0) {
     s.end = 'Sin oxígeno'
     return
   }
   if (s.next <= 0) {
     s.wave++
-    const flank = s.wave % 3 === 0
+    const flank = s.wave > 1 && roll(s) < 0.23 + 0.055 * s.level
     s.objects.push({
-      x: flank ? p.x + 55 : 1000,
-      y: flank ? (s.wave % 2 ? 39 : 490) : 110 + rand() * 320,
+      x: flank ? p.x + 165 : 1000,
+      y: flank ? (roll(s) < 0.5 ? 39 : 490) : 110 + roll(s) * 320,
       heat: 0,
     })
-    s.next = 3.4 - s.meters / 5000 + rand()
+    s.next = 3.25 - s.level * 0.29 - s.meters / 8500 + roll(s) * 0.85
   }
   if (s.tank <= 0) {
-    s.objects.push({ air: true, x: 980, y: 120 + rand() * 295 })
-    s.tank = 7
+    s.objects.push({ air: true, x: 980, y: 120 + roll(s) * 295 })
+    s.tank = 5.7 + roll(s) * 1.8
   }
   s.objects = s.objects.filter((o) => {
     if (o.air) {
@@ -113,7 +118,7 @@ export function update(s, [pilot, light], dt) {
       return o.x > -36
     }
     let d = dist(o, p) || 1
-    let step = (dt * (speed * 0.63 + 58 + s.meters / 150)) / d
+    let step = (dt * (speed * 0.63 + 58 + s.level * 8 + s.meters / 150)) / d
     o.x += (p.x - o.x) * step
     o.y += (p.y - o.y) * step * 0.68
     o.heat = clamp(o.heat + dt * (lit(o, s) ? 1.2 : -0.28), 0, 1)
@@ -129,8 +134,9 @@ export function update(s, [pilot, light], dt) {
     }
     return true
   })
-  if (s.meters >= 9000 && !s.end) {
+  if (s.meters >= s.goal && !s.end) {
     s.score += s.hp * 300 + Math.round(s.air) * 10
+    s.cleared = true
     s.end = '¡Llegaron a la boya!'
   }
 }
@@ -230,7 +236,7 @@ export function draw(s) {
   label('CASCO  ♥ ' + s.hp, 22, 34, 18, '#ff8294')
   label('O₂ ' + Math.ceil(s.air) + '%', 190, 34, 18, '#60eeff')
   meter(271, 23, 145, s.air / 100, '#60eeff')
-  label('BOYA   ' + Math.max(0, Math.ceil(9000 - s.meters)) + ' m', 916, 34, 20, 'white', 'right')
+  label('BOYA   ' + Math.max(0, Math.ceil(s.goal - s.meters)) + ' m', 916, 34, 20, 'white', 'right')
   if (s.attack < 3) {
     rect(285, 66, 390, 42, '#a90d2b')
     label('¡J2, activa el pulso!   ' + Math.ceil(s.attack), 480, 94, 22, 'white', 'center')

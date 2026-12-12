@@ -144,3 +144,25 @@ export function music(n, t, last) {
   if (n !== 4 && beat % 4 === 0) tone(110, 0.15, 'sine', 0.055, 42)
   return beat
 }
+
+// A short filtered noise burst adds texture beneath the pitched scare.
+export function growl(pitch, seconds) {
+  if (!audio || !ac) return
+  const size = Math.floor(ac.sampleRate * seconds)
+  const buffer = ac.createBuffer(1, size, ac.sampleRate)
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < size; i++) {
+    const t = i / ac.sampleRate
+    data[i] = (Math.random() * 2 - 1) * (0.6 + 0.4 * Math.sin(t * 132)) * (1 - i / size) ** 2
+  }
+  const noise = ac.createBufferSource(),
+    filter = ac.createBiquadFilter(),
+    gain = ac.createGain()
+  noise.buffer = buffer
+  filter.type = 'bandpass'
+  filter.frequency.setValueAtTime(1300 + pitch * 2, ac.currentTime)
+  filter.frequency.exponentialRampToValueAtTime(180 + pitch * 0.4, ac.currentTime + seconds)
+  gain.gain.value = 0.17
+  noise.connect(filter).connect(gain).connect(ac.destination)
+  noise.start()
+}

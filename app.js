@@ -217,8 +217,8 @@ function render() {
 }
 function navigate() {
   tab = location.hash.slice(1)
-  const direct = games.find((g) => g.pair && g.id === tab)
-  if (direct) tab = 'duo'
+  const direct = games.find((g) => g.genre === 'Terror' && g.id === tab)
+  if (direct) tab = direct.pair ? 'duo' : 'inicio'
   if (!Object.hasOwn(sections, tab)) tab = 'inicio'
   all('nav a').forEach((a) => a.classList.toggle('on', a.hash === '#' + tab))
   $('.hero').hidden = tab !== 'inicio'

@@ -1,3 +1,4 @@
+import { seedLevel, roll } from '../horror.js'
 import {
   ctx,
   rect,
@@ -25,7 +26,7 @@ const walls = [
   [582, 343, 168, 35],
   [460, 207, 40, 106],
 ]
-const gates = [
+const patterns = [
   [
     [110, 114],
     [850, 114],
@@ -48,17 +49,34 @@ const gates = [
   ],
 ]
 function target(s, i) {
-  const [x, y] = gates[s.stage][i]
+  const [x, y] = s.gates[s.stage][i]
   return { x, y }
 }
-export function init() {
+export function init(duo, level = 1) {
+  const rng = seedLevel(level)
+  const gates = patterns.slice(0, 4).map((pair) => {
+    const pts = pair.map(([x, y]) => [
+      x + Math.round(roll(rng) * 52 - 26),
+      y + Math.round(roll(rng) * 16 - 8),
+    ])
+    return roll(rng) < 0.5 ? pts.reverse() : pts
+  })
+  for (let i = 3; i > 0; i--) {
+    const j = Math.floor(roll(rng) * (i + 1))
+    ;[gates[i], gates[j]] = [gates[j], gates[i]]
+  }
+  gates.push(patterns[4])
   return {
+    challenge: 'Activen los sellos y escapen juntos',
+    gates,
+    rush: 3 + roll(rng) * 3,
+    ...rng,
     players: [410, 550].map((x) => ({ x, y: 434, cool: 0, stone: false, save: 0 })),
     ghost: { x: 480, y: 89 },
     stage: 0,
     charge: 0,
     stun: 0,
-    clock: 110,
+    clock: 85 - level * 10,
     heart: 0,
   }
 }
@@ -86,7 +104,7 @@ export function update(s, keys, dt) {
       tone(920, 0.49, 'triangle', 0.13, 128)
       spark(s, p.x, p.y, colors[i], 16, 260)
       if (dist(g, p) < 178) {
-        s.stun = 2.5
+        s.stun = 2.35 - s.level * 0.22
         g.x = 480
         g.y = 260
       }
@@ -96,7 +114,9 @@ export function update(s, keys, dt) {
   const victim = alive.sort((a, b) => dist(a, g) - dist(b, g))[0]
   const d = dist(g, victim) || 1
   if (s.stun <= 0 && s.t > 3) {
-    let v = (dt * (68 + s.stage * 11)) / d
+    s.rush -= dt
+    if (s.rush < -0.75) s.rush = 3 + roll(s) * 3
+    let v = (dt * (82 + s.level * 14 + s.stage * 11 + (s.rush < 0 ? 77 : 0))) / d
     g.x += (victim.x - g.x) * v
     g.y += (victim.y - g.y) * v
     if (d < 170 && s.heart <= 0) {
@@ -105,6 +125,7 @@ export function update(s, keys, dt) {
     }
     if (d < 26) {
       hit()
+      s.hurt = true
       victim.stone = true
       g.x = 480
       g.y = 91
@@ -131,12 +152,13 @@ export function update(s, keys, dt) {
   if (s.charge > 1.1) {
     if (s.stage === 4) {
       s.score += Math.ceil(s.clock) * 10
+      s.cleared = true
       s.end = '¡Escaparon de la mansión!'
       return
     }
     s.players.forEach((p, i) => {
       spark(s, p.x, p.y, colors[i], 20)
-      p.cool = 0
+      p.cool = Math.min(p.cool, s.level)
     })
     s.stage++
     s.score += 500
@@ -232,11 +254,13 @@ export function draw(s) {
   badge(300, 10, 360, 'Sellos ' + s.stage + '/4   ·   ' + Math.ceil(s.clock) + ' s', '#ffe7b0')
   rect(0, 491, 960, 49, '#0e0a20')
   label(
-    s.players.some((p) => p.stone)
-      ? 'Rescate · Acércate a la estatua y espera'
-      : s.stage === 4
-        ? '¡A la puerta! Pisen los círculos dorados'
-        : 'Pisen juntos sus sellos · Destello cuando se acerque la sombra',
+    s.rush < 1 && s.stun <= 0
+      ? '¡La sombra acelera!'
+      : s.players.some((p) => p.stone)
+        ? 'Rescate · Acércate a la estatua y espera'
+        : s.stage === 4
+          ? '¡A la puerta! Pisen los círculos dorados'
+          : 'Pisen juntos sus sellos · Destello cuando se acerque la sombra',
     480,
     520,
     18,
