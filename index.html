@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0d0c16" />
+    <title>PixelRush · Arcade</title>
+    <meta
+      name="description"
+      content="Ocho juegos de arcade en el navegador. Salta, compite y reta a un amigo en el mismo teclado o desde otra computadora."
+    />
+    <link rel="icon" href="assets/icon.svg" />
+    <link rel="stylesheet" href="arcade.css" />
+    <link rel="preload" href="assets/solar.webp" as="image" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="logo" href="./" aria-label="PixelRush, inicio"
+          ><img src="assets/icon.svg" width="44" height="40" alt="" /><span id="brand"></span
+        ></a>
+        <nav aria-label="Secciones">
+          <button data-tab="all"><i data-icon="pad"></i>Arcade</button>
+          <button data-tab="duo"><i data-icon="duo"></i>2 jugadores</button>
+          <button data-tab="fav"><i data-icon="heart"></i>Favoritos</button>
+        </nav>
+        <div class="actions">
+          <button class="sq sound"></button>
+          <button id="records" aria-label="Mis récords">
+            <i data-icon="cup"></i><span>Mis récords</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero" aria-label="Juegos destacados">
+        <img class="poster" alt="" src="assets/solar.webp" fetchpriority="high" />
+        <div class="copy">
+          <div class="highlight"><i data-icon="star"></i>Juego destacado</div>
+          <div aria-live="polite">
+            <h1></h1>
+            <p id="tagline"></p>
+          </div>
+          <div class="row">
+            <button class="primary" id="play"><i data-icon="play"></i>Jugar ahora</button>
+            <button class="ghost" id="info"><i data-icon="info"></i>Cómo jugar</button>
+          </div>
+        </div>
+        <div id="dots"></div>
+        <div class="arrows">
+          <button class="sq" id="prev" aria-label="Juego anterior"><i data-icon="left"></i></button>
+          <button class="sq" id="next" aria-label="Juego siguiente"><i data-icon="right"></i></button>
+        </div>
+      </section>
+      <section aria-labelledby="collection">
+        <div class="toolbar">
+          <h2><i data-icon="grid"></i><span id="collection">Todos los juegos</span></h2>
+          <div class="filters">
+            <label
+              ><i data-icon="search"></i
+              ><input id="search" type="search" placeholder="Buscar juego..." aria-label="Buscar juego"
+            /></label>
+            <label
+              ><i data-icon="filter"></i
+              ><select id="category" aria-label="Categoría">
+                <option value="">Categorías</option></select
+              ><i data-icon="down"></i
+            ></label>
+          </div>
+        </div>
+        <div id="cards"></div>
+      </section>
+    </main>
+    <footer class="wrap">PixelRush <span>✦</span> Hecho para jugar</footer>
+    <dialog id="panel" aria-labelledby="title">
+      <div class="bar">
+        <h2 id="title"></h2>
+        <div class="row">
+          <button class="sq sound"></button>
+          <button class="sq" id="pause" aria-label="Pausar"><i data-icon="pause"></i></button>
+          <button class="sq" id="restart" aria-label="Reiniciar"><i data-icon="reset"></i></button>
+          <button class="sq" id="expand" aria-label="Pantalla completa">
+            <i data-icon="expand"></i>
+          </button>
+          <button class="sq" id="close" aria-label="Cerrar"><i data-icon="x"></i></button>
+        </div>
+      </div>
+      <div id="details"></div>
+      <div id="stage" hidden>
+        <div id="screen">
+          <canvas width="960" height="540" tabindex="0" aria-label="Zona de juego"></canvas>
+          <div id="overlay" hidden></div>
+        </div>
+        <div id="touch"></div>
+        <div id="tips"></div>
+      </div>
+    </dialog>
+    <script src="js/ui.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/solo.js"></script>
+    <script src="js/arena.js"></script>
+    <script src="js/table.js"></script>
+    <script src="js/connect.js"></script>
+  </body>
+</html>
