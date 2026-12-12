@@ -56,6 +56,22 @@ function controls() {
         game.action.toLowerCase() +
         '</span>'
     : game.keys
+  if (game.pair) {
+    const action = game.id === 'manor' ? ['Destello', 'Destello'] : ['Turbo', 'Pulso']
+    game.action = action[role === 'guest' ? 1 : 0]
+    if (mode === 'local')
+      guide.innerHTML =
+        '<b>J1 · WASD + Espacio · ' +
+        action[0] +
+        '</b><b>J2 · Flechas + Enter · ' +
+        action[1] +
+        '</b>'
+    else
+      guide.innerHTML =
+        (role === 'guest' ? 'J2' : 'J1') +
+        ' · WASD o flechas · Espacio para ' +
+        game.action.toLowerCase()
+  }
   if (role !== 'guest') guide.innerHTML += '<span><b>P</b> Pausa</span>'
   $('.touch').innerHTML =
     '<div class="pad"><button>←</button><button>→</button><button>↑</button><button>↓</button></div><button class="act">' +
@@ -174,7 +190,7 @@ function choose() {
   phase = 'menu'
   mode = 'solo'
   controls()
-  const options = [['Jugar en solitario', start]]
+  const options = game.pair ? [] : [['Jugar en solitario', start]]
   if (game.duo) {
     options.push(
       [
@@ -192,9 +208,11 @@ function choose() {
     game.help,
     options,
     '<small>' +
-      (game.duo
-        ? 'Flechas o WASD para moverte · Espacio para ' + game.action.toLowerCase()
-        : game.keys) +
+      (game.pair
+        ? game.keys
+        : game.duo
+          ? 'Flechas o WASD para moverte · Espacio para ' + game.action.toLowerCase()
+          : game.keys) +
       '</small>',
   )
 }
@@ -255,7 +273,7 @@ function loop(now) {
       frame(1 / 60)
       accum -= 1 / 60
     }
-    beat = music(game.n, state.t, beat)
+    beat = music(game.pair ? 4 : game.n, state.t, beat)
     paint()
   }
   raf = requestAnimationFrame(loop)

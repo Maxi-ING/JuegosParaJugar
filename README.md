@@ -1,6 +1,6 @@
 # PixelPlay
 
-Seis juegos para navegador con ilustraciones en pixel art, música generada al jugar y controles para teclado y pantalla táctil. Puedes guardar favoritos, consultar tus mejores puntuaciones y alternar entre modo claro y oscuro. Esos datos quedan en el navegador.
+Ocho juegos para navegador con ilustraciones en pixel art, música generada al jugar y controles para teclado y pantalla táctil. Puedes guardar favoritos, consultar tus mejores puntuaciones y alternar entre modo claro y oscuro. Esos datos quedan en el navegador.
 
 ![Fox Rush, una aventura entre islas flotantes](art/sunset.webp)
 
@@ -14,12 +14,14 @@ Seis juegos para navegador con ilustraciones en pixel art, música generada al j
 | Neon Drive | Recorre cinco kilómetros antes de perder los escudos. | Gira con ← y →, acelera con ↑ y frena con ↓. Recoge cargas azules y activa el turbo con espacio. |
 | Dark Pines | Enciende cinco faroles y regresa al refugio. | Sigue la flecha dorada. El destello de espacio aleja a la sombra si está cerca. Cada farol recarga el destello. |
 | Nova Wing | Sobrevive a cinco oleadas y derrota al guardián. | La nave dispara sola. Activa el pulso con espacio para despejar la pantalla. Cada nave tiene su propia recarga. |
+| [Silent Manor](https://juegosparajugar.vercel.app/#manor) | Rompan los cuatro sellos antes de 110 segundos. | Cada jugador pisa su color. Usen destellos contra la sombra. Si un compañero se petrifica, quédense a su lado para revivirlo. |
+| [Abyss Echo](https://juegosparajugar.vercel.app/#abyss) | Recorran 9 km hasta la boya. | J1 pilota, usa el turbo y recoge oxígeno. J2 dirige el reflector contra los ojos y activa el pulso cuando aparezcan las fauces. |
 
 También puedes usar WASD. Pulsa P o Esc para pausar. En móviles, gira la pantalla si necesitas más espacio.
 
 ## Partidas para dos
 
-En **2 jugadores** encontrarás **Bubble Clash** para competir y **Nova Wing** para cooperar.
+En [2 jugadores](https://juegosparajugar.vercel.app/#duo) encontrarás dos aventuras de terror exclusivas para parejas de jugadores, **Silent Manor** y **Abyss Echo**. También están **Bubble Clash** para competir y **Nova Wing** para cooperar.
 
 **Un teclado** · J1 usa WASD y espacio. J2 usa las flechas y Enter.
 

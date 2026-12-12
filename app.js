@@ -58,7 +58,28 @@ const games = [
     'nova',
     'Cooperativo',
   ],
+  [
+    'Silent Manor',
+    'Terror',
+    'Rompan juntos la maldición de la mansión antes de que la sombra los convierta en piedra.',
+    'Pisen a la vez los dos sellos de su color hasta encenderlos. El destello ahuyenta a la sombra cercana. Si alguien queda de piedra, acérquense para rescatarlo. Tras cuatro pares, vuelvan juntos a la puerta dorada.',
+    'J1 azul · J2 rosa · Espacio o Enter para destello',
+    'Destello',
+    'manor',
+    'Cooperativo',
+  ],
+  [
+    'Abyss Echo',
+    'Terror',
+    'Dos tripulantes, un submarino y algo enorme que los sigue en la oscuridad.',
+    'J1 pilota y recoge oxígeno azul. J2 apunta el reflector hacia las criaturas hasta disolverlas. Cuando aparezcan las fauces, J2 debe activar el pulso. Sobrevivan hasta llegar a la boya.',
+    'J1 mueve la nave y usa turbo · J2 dirige la luz y activa el pulso',
+    'Pulso',
+    'abyss',
+    'Cooperativo',
+  ],
 ].map(([name, genre, desc, help, keys, action, id, duo], n) => ({
+  pair: n >= 6,
   name,
   genre,
   desc,
@@ -130,7 +151,8 @@ games.forEach((g, i) => {
   b.ariaLabel = 'Destacar ' + g.name
   b.onclick = () => feature(i)
   $('.dots').append(b)
-  $('select').add(new Option(g.genre, g.genre))
+  if (games.findIndex((x) => x.genre === g.genre) === i)
+    $('select').add(new Option(g.genre, g.genre))
 })
 all('.arrows button').forEach((b, i) => (b.onclick = () => feature(slide + (i ? 1 : -1))))
 let swipe
@@ -160,6 +182,7 @@ function render() {
       (!genre || genre === g.genre) &&
       [g.name, g.genre, g.duo].join(' ').toLowerCase().includes(query),
   )
+  if (tab === 'duo') list.sort((a, b) => Number(b.pair) - Number(a.pair))
   $('.grid').replaceChildren()
   list.forEach((g) => {
     const el = document.createElement('article')
@@ -170,7 +193,7 @@ function render() {
       g.n +
       '.webp" alt=""><span class="players">' +
       icon(g.duo ? 'team' : 'user') +
-      (g.duo ? '1–2 jugadores' : '1 jugador') +
+      (g.pair ? '2 jugadores' : g.duo ? '1–2 jugadores' : '1 jugador') +
       '</span><span class="info"><strong>' +
       g.name +
       '</strong><small>' +
@@ -194,6 +217,8 @@ function render() {
 }
 function navigate() {
   tab = location.hash.slice(1)
+  const direct = games.find((g) => g.pair && g.id === tab)
+  if (direct) tab = 'duo'
   if (!Object.hasOwn(sections, tab)) tab = 'inicio'
   all('nav a').forEach((a) => a.classList.toggle('on', a.hash === '#' + tab))
   $('.hero').hidden = tab !== 'inicio'
@@ -201,6 +226,7 @@ function navigate() {
   $('#hint').textContent = sections[tab][2]
   $('input').value = $('select').value = ''
   render()
+  if (direct && !$('#game').open) play(direct)
 }
 $('input').oninput = $('select').onchange = render
 window.onhashchange = navigate
